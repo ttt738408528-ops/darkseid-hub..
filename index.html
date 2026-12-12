@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05070f" />
+  <title>DARKSEID // منصة النقاط والكروت والتحديثات — عادل حسين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #05070f;
+      --bg-panel: #0a0f1f;
+      --bg-card: rgba(12, 19, 38, 0.78);
+      --neon-cyan: #00f0ff;
+      --neon-purple: #9d4edd;
+      --neon-pink: #ff2a85;
+      --neon-green: #00ff9d;
+      --gold: #f4b740;
+      --text-main: #eef3ff;
+      --text-muted: #94a3b8;
+      --border-glow: rgba(0, 240, 255, 0.25);
+      --sidebar-w: 280px;
+      --font-ar: 'Alexandria', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.09), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(157, 78, 221, 0.11), transparent 45%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* شريط علوي */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: rgba(5, 7, 15, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-glow);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .menu-toggle {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-glow);
+      background: rgba(0, 240, 255, 0.07);
+      color: var(--neon-cyan);
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.2s ease;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(0, 240, 255, 0.18);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 1px;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .top-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .points-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(157, 78, 221, 0.16));
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--neon-green);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.18);
+    }
+
+    .cards-pill {
+      border-color: rgba(244, 183, 64, 0.45);
+      color: var(--gold);
+      background: rgba(244, 183, 64, 0.1);
+    }
+
+    /* القائمة الجانبية */
+    .sidebar {
+      position: fixed;
+      top: 68px;
+      right: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: rgba(8, 12, 26, 0.96);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border-glow);
+      padding: 22px 16px;
+      z-index: 85;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .sidebar.closed {
+      transform: translateX(100%);
+    }
+
+    .sidebar-section-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--neon-cyan);
+      letter-spacing: 1.5px;
+      margin: 14px 8px 8px;
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 14px;
+      border: 1px solid transparent;
+      transition: 0.2s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(0, 240, 255, 0.1);
+      border-color: rgba(0, 240, 255, 0.35);
+      color: var(--neon-cyan);
+    }
+
+    .sidebar-card {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(157, 78, 221, 0.1);
+      border: 1px solid rgba(157, 78, 221, 0.35);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .sidebar-card strong {
+      color: var(--text-main);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* المحتوى الرئيسي */
+    .main-content {
+      margin-top: 68px;
+      margin-right: var(--sidebar-w);
+      padding: 32px 24px 70px;
+      transition: margin-right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .main-content.expanded {
+      margin-right: 0;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    /* قسم البطل Hero */
+    .hero {
+      position: relative;
+      padding: 36px 28px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(10, 16, 34, 0.9), rgba(20, 12, 42, 0.85));
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(0, 240, 255, 0.05);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -60px;
+      left: -60px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(0, 240, 255, 0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cyber-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--neon-cyan);
+    }
+
+    .cyber-badge.purple {
+      background: rgba(157, 78, 221, 0.15);
+      border-color: rgba(157, 78, 221, 0.45);
+      color: #d8b4fe;
+    }
+
+    .cyber-badge.gold {
+      background: rgba(244, 183, 64, 0.14);
+      border-color: rgba(244, 183, 64, 0.45);
+      color: var(--gold);
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 4vw, 44px);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p.lead {
+      color: var(--text-muted);
+      font-size: 15.5px;
+      line-height: 1.8;
+      max-width: 780px;
+      margin-bottom: 22px;
+    }
+
+    .contact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-family: var(--font-ar);
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-cyan), #0088ff);
+      color: #041018;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.55);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, var(--neon-green), #00b871);
+      color: #03160d;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, var(--neon-purple), #6d28d9);
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #160f02;
+    }
+
+    /* العناوين والشبكات */
+    .section-block {
+      margin-bottom: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 12px var(--neon-cyan);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      transition: 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(0, 240, 255, 0.4);
+      transform: translateY(-3px);
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--neon-cyan);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 13.8px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* نظام النقاط والتحديثات والكروت */
+    .points-dashboard {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .stat-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(157, 78, 221, 0.14));
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--neon-green);
+    }
+
+    .rank-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(244, 183, 64, 0.15);
+      border: 1px solid rgba(244, 183, 64, 0.45);
+      color: var(--gold);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-form-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(5, 7, 15, 0.85);
+      color: var(--text-main);
+      font-family: var(--font-ar);
+      font-size: 14px;
+      outline: none;
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      min-height: 110px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--neon-cyan);
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      background: rgba(0, 240, 255, 0.08);
+      color: var(--neon-cyan);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .chip-btn:hover {
+      background: rgba(0, 240, 255, 0.2);
+    }
+
+    .log-list {
+      list-style: none;
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(5, 7, 15, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13.5px;
+    }
+
+    .log-pts.plus {
+      color: var(--neon-green);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .log-pts.minus {
+      color: var(--neon-pink);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .card-code-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--gold);
+      background: rgba(244, 183, 64, 0.12);
+      border: 1px solid rgba(244, 183, 64, 0.3);
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .mini-del-btn {
+      background: rgba(255, 42, 133, 0.14);
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      color: var(--neon-pink);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .download-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .status-msg.ok {
+      display: block;
+      background: rgba(0, 255, 157, 0.12);
+      border: 1px solid rgba(0, 255, 157, 0.35);
+      color: var(--neon-green);
+    }
+
+    .status-msg.err {
+      display: block;
+      background: rgba(255, 42, 133, 0.12);
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      color: var(--neon-pink);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-right: 0;
+      }
+      .points-dashboard {
+        grid-template-columns: 1fr;
+      }
+      .card-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .top-stats {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuBtn" aria-label="تبديل القائمة الجانبية">☰</button>
+      <div>
+        <div class="brand-tag">DARKSEID // NODE-09</div>
+        <div class="brand-sub">عادل حسين • Skrill_Reaper</div>
+      </div>
+    </div>
+    <div class="top-stats">
+      <div class="points-pill">
+        <span>⚡ النقاط:</span>
+        <span id="topPoints">1250</span>
+      </div>
+      <div class="points-pill cards-pill">
+        <span>💳 الكروت:</span>
+        <span id="topCardsCount">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- القائمة الجانبية -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="sidebar-section-title">// التنقل السريع</div>
+      <ul class="nav-list">
+        <li><a href="#hero" class="nav-link active">🛡️ الهوية والبيانات</a></li>
+        <li><a href="#updates-section" class="nav-link">⬇️ تحميل التحديثات</a></li>
+        <li><a href="#points-app" class="nav-link">⚡ نظام النقاط</a></li>
+        <li><a href="#cards-app" class="nav-link">💳 نظام تسجيل الكرت</a></li>
+        <li><a href="#backup-section" class="nav-link">💾 تصدير واستيراد السجل</a></li>
+        <li><a href="#achievements" class="nav-link">🏆 إنجازاتي</a></li>
+        <li><a href="#skills" class="nav-link">💻 محاور الخبرة</a></li>
+      </ul>
+
+      <div class="sidebar-section-title">// بطاقة التواصل المباشر</div>
+      <div class="sidebar-card">
+        <strong>عادل حسين (Darkseid)</strong>
+        <div>الهاتف / واتساب: <span style="font-family: var(--font-mono); color: var(--neon-cyan);">+967738408528</span></div>
+        <div>المسار: الأمن السيبراني والشبكات والأنظمة</div>
+      </div>
+    </div>
+
+    <div class="sidebar-card" style="border-color: rgba(0, 255, 157, 0.35); background: rgba(0, 255, 157, 0.06);">
+      <strong style="color: var(--neon-green);">حالة المنظومة: نشط</strong>
+      <span>تُحفظ النقاط وسجل الكروت تلقائياً في متصفحك.</span>
+    </div>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-content" id="mainContent">
+    <div class="container">
+
+      <!-- قسم البطل -->
+      <section class="hero" id="hero">
+        <div class="badge-row">
+          <span class="cyber-badge">ALIAS: DARKSEID / SKRILL_REAPER</span>
+          <span class="cyber-badge purple">POINTS • CARDS • UPDATES</span>
+          <span class="cyber-badge gold">YEMEN • ADEN &amp; YAFA'</span>
+        </div>
+        <h1>مرحباً بك في منظومة <span>عادل حسين — Darkseid</span></h1>
+        <p class="lead">
+          منصة شخصية سيبرانية تضم روابط <strong>تحميل التحديثات</strong>، و<strong>تطبيق نظام النقاط</strong> مع التصدير والاستيراد، و<strong>تطبيق نظام تسجيل الكرت</strong>، إلى جانب سجل <strong>إنجازاتك</strong> التقنية والعملية.
+        </p>
+        <div class="contact-bar">
+          <a href="tel:+967738408528" class="btn btn-primary">📞 اتصال: +967738408528</a>
+          <a href="https://wa.me/967738408528" target="_blank" rel="noopener noreferrer" class="btn btn-green">💬 واتساب مباشر</a>
+          <a href="#updates-section" class="btn btn-outline">⬇️ تحميل التحديثات</a>
+        </div>
+      </section>
+
+      <!-- قسم تحميل التحديثات -->
+      <section class="section-block" id="updates-section">
+        <div class="section-head">
+          <h2 class="section-title">روابط تحميل التحديثات</h2>
+          <span class="cyber-badge">RELEASE CHANNEL</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag">BUILD // v2.4.0</span>
+            <h3>تحديث تطبيق نظام النقاط</h3>
+            <p>الإصدار الأحدث من تطبيق نظام النقاط (ملف APK) لإدارة النقاط والرتب والنسخ الاحتياطي السريع.</p>
+            <div class="download-meta">
+              <span>الصيغة: APK • MEDIAFIRE</span>
+              <span>الحالة: متاح</span>
+            </div>
+            <a href="https://www.mediafire.com/file/9c8bz1i2hdrwjd3/app.apk/file" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%;" data-update-link="تحديث نظام النقاط v2.4.0">⬇️ تحميل تحديث النقاط</a>
+          </div>
+
+          <div class="card">
+            <span class="card-tag">BUILD // v1.8.2</span>
+            <h3>تحديث نظام تسجيل الكرت</h3>
+            <p>أداة تسجيل الكروت والفئات وتصنيفها وإدارة أرقام الكروت بواجهة سريعة ومنظمة.</p>
+            <div class="download-meta">
+              <span>الصيغة: ZIP / WEB</span>
+              <span>الحالة: متاح</span>
+            </div>
+            <a href="#cards-app" class="btn btn-gold" style="width: 100%;" data-u
